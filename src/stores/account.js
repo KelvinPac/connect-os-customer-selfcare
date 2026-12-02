@@ -1,12 +1,12 @@
 import { defineStore } from 'pinia'
-import { customerApi } from '@/api'
+import { customerApi, leasedLineApi } from '@/api'
 import { useAuth } from './auth'
 
 const LIVE = ['ACTIVE', 'GRACE_PERIOD', 'EXPIRED', 'SUSPENDED', 'PENDING']
 
 // Customer detail + wallet balance, shared by Dashboard / Services / Wallet.
 export const useAccount = defineStore('account', {
-  state: () => ({ customer: null, wallet: null, loading: false, error: '', loadedAt: 0 }),
+  state: () => ({ customer: null, wallet: null, leasedLines: [], loading: false, error: '', loadedAt: 0 }),
   getters: {
     subscriptions: (s) => s.customer?.subscriptions ?? [],
     // The one the customer is "on": prefer ACTIVE, then at-risk states, then pending.
@@ -26,9 +26,10 @@ export const useAccount = defineStore('account', {
       this.loading = !this.customer
       this.error = ''
       try {
-        const [customer, w] = await Promise.all([customerApi.get(id), customerApi.wallet(id, 1, 1)])
+        const [customer, w, lines] = await Promise.all([customerApi.get(id), customerApi.wallet(id, 1, 1), leasedLineApi.mine().catch(() => [])])
         this.customer = customer
         this.wallet = w.wallet
+        this.leasedLines = lines
         this.loadedAt = Date.now()
       } catch (e) {
         this.error = e.message

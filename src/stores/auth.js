@@ -7,6 +7,8 @@ export const useAuth = defineStore('auth', {
   getters: {
     isAuthed: (s) => !!s.user,
     customerId: (s) => s.user?.customer?.id ?? null,
+    // Billed only for leased lines: no internet plan, router or usage pages
+    isLeasedLineClient: (s) => !!s.user?.customer?.isLeasedLineClient,
     name: (s) => (s.user?.customer ? `${s.user.customer.firstName} ${s.user.customer.lastName}`.trim() : s.user?.email ?? ''),
     firstName: (s) => s.user?.customer?.firstName ?? 'there',
     initials() {

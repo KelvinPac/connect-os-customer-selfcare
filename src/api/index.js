@@ -54,6 +54,13 @@ export const paymentApi = {
   get: (id) => http.get(`/payments/${id}`),
 }
 
+// Leased lines (id-scoped calls only work for the signed-in customer's own lines)
+export const leasedLineApi = {
+  mine: () => http.get('/leased-lines/mine'),
+  /** Live check: { admin, snmp, traffic: { inBps, outBps, passing }, partial } — takes ~2 s (two counter reads). */
+  status: (id) => http.get(`/leased-lines/${id}/status`),
+}
+
 export const invoiceApi = {
   get: (id) => http.get(`/invoices/${id}`),
   pdf: (id) => http.blob(`/invoices/${id}/pdf`),

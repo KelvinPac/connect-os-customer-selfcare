@@ -12,6 +12,7 @@ const routes = [
     meta: { auth: true },
     children: [
       { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: 'Overview' } },
+      { path: 'leased-lines', name: 'leased-lines', component: () => import('@/views/LeasedLinesView.vue'), meta: { title: 'Leased lines' } },
       { path: 'services', name: 'services', component: () => import('@/views/ServicesView.vue'), meta: { title: 'My internet' } },
       { path: 'router', name: 'router', component: () => import('@/views/RouterView.vue'), meta: { title: 'Router & Wi-Fi' } },
       { path: 'wallet', name: 'wallet', component: () => import('@/views/WalletView.vue'), meta: { title: 'Wallet' } },
@@ -36,6 +37,8 @@ router.beforeEach(async (to) => {
   if (!auth.ready) await auth.init()
   if (to.meta.auth && !auth.isAuthed) return { name: 'login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} }
   if (to.meta.guest && auth.isAuthed && to.name !== 'reset') return { name: 'dashboard' }
+  // Leased-line-only customers have no internet service: their home is the leased lines page
+  if (auth.isLeasedLineClient && ['dashboard', 'services', 'router', 'usage'].includes(to.name)) return { name: 'leased-lines' }
 })
 
 export function updateTitle(to = router.currentRoute.value) {

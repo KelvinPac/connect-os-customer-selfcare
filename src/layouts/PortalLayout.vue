@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  LayoutDashboard, Wifi, Router, Wallet, Receipt, Activity, LifeBuoy, UserRound, LogOut, Sun, Moon, MonitorSmartphone, Plus,
+  LayoutDashboard, Wifi, Router, Cable, Wallet, Receipt, Activity, LifeBuoy, UserRound, LogOut, Sun, Moon, MonitorSmartphone, Plus,
 } from 'lucide-vue-next'
 import { useAuth } from '@/stores/auth'
 import { useBranding } from '@/stores/branding'
@@ -19,18 +19,30 @@ const ui = useUi()
 const route = useRoute()
 const router = useRouter()
 
-const nav = [
+const internetNav = [
   { to: '/', name: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { to: '/services', name: 'services', label: 'My internet', icon: Wifi },
   { to: '/router', name: 'router', label: 'Router & Wi-Fi', icon: Router },
+]
+const leasedNav = { to: '/leased-lines', name: 'leased-lines', label: 'Leased lines', icon: Cable }
+const commonNav = [
   { to: '/wallet', name: 'wallet', label: 'Wallet', icon: Wallet },
   { to: '/billing', name: 'billing', label: 'Billing', icon: Receipt },
-  { to: '/usage', name: 'usage', label: 'Usage', icon: Activity },
+]
+const usageNav = { to: '/usage', name: 'usage', label: 'Usage', icon: Activity }
+const tailNav = [
   { to: '/support', name: 'support', label: 'Support', icon: LifeBuoy },
   { to: '/account', name: 'account', label: 'Account', icon: UserRound },
 ]
-// Bottom bar can't fit seven; keep the five most used and tuck the rest under Account/Overview.
-const mobileNav = nav.filter((n) => ['dashboard', 'services', 'wallet', 'support', 'account'].includes(n.name))
+// Customers billed only for leased lines see just that, billing, support and their account;
+// everyone else sees the internet pages, plus Leased lines once they have one.
+const nav = computed(() => auth.isLeasedLineClient
+  ? [leasedNav, ...commonNav, ...tailNav]
+  : [...internetNav, ...(account.leasedLines.length ? [leasedNav] : []), ...commonNav, usageNav, ...tailNav])
+// Bottom bar can't fit them all; keep the most used and tuck the rest under the avatar menu.
+const mobileNav = computed(() => nav.value.filter((n) => (auth.isLeasedLineClient
+  ? ['leased-lines', 'wallet', 'billing', 'support', 'account']
+  : ['dashboard', 'services', 'wallet', 'support', 'account']).includes(n.name)))
 
 const isActive = (n) => (n.name === 'dashboard' ? route.name === 'dashboard' : String(route.name).startsWith(n.name) || (n.name === 'support' && route.name === 'ticket'))
 
