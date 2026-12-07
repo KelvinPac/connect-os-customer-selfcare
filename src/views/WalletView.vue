@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { ArrowDownLeft, ArrowUpRight, Plus, RotateCcw, SlidersHorizontal, Wallet } from 'lucide-vue-next'
+import { ArrowDownLeft, ArrowUpRight, Gift, Plus, RotateCcw, SlidersHorizontal, Wallet } from 'lucide-vue-next'
 import PageHeader from '@/components/PageHeader.vue'
 import Pagination from '@/components/Pagination.vue'
 import EmptyState from '@/components/EmptyState.vue'
@@ -45,6 +45,8 @@ const kind = {
   TRANSFER_OUT: { icon: ArrowUpRight, cls: 'bg-surface-2 text-ink-2', sign: '−' },
   REVERSAL: { icon: RotateCcw, cls: 'bg-surface-2 text-ink-2', sign: '−' },
   REVERSAL_UNDO: { icon: ArrowDownLeft, cls: 'bg-ok-soft text-ok', sign: '+' },
+  // Reward for referring a friend (or the friend's welcome credit)
+  REFERRAL_REWARD: { icon: Gift, cls: 'bg-ok-soft text-ok', sign: '+' },
 }
 const describe = (t) => t.description || (t.payment ? `${methodLabel(t.payment.method)} top-up` : titleCase(t.type))
 const reference = (t) => t.payment?.mpesaReceiptNo || t.payment?.paymentNumber || t.payment?.bankReference || ''

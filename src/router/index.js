@@ -5,6 +5,8 @@ import { useBranding } from '@/stores/branding'
 const routes = [
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { guest: true, title: 'Sign in' } },
   { path: '/forgot-password', name: 'forgot', component: () => import('@/views/ForgotPasswordView.vue'), meta: { guest: true, title: 'Reset password' } },
+  // Share link a customer sends to friends: open to everyone, signed in or not
+  { path: '/r/:code', name: 'refer-public', component: () => import('@/views/ReferralLinkView.vue'), meta: { title: 'You were referred' } },
   { path: '/reset-password', name: 'reset', component: () => import('@/views/ResetPasswordView.vue'), meta: { guest: true, title: 'Choose a new password' } },
   {
     path: '/',
@@ -20,6 +22,7 @@ const routes = [
       { path: 'usage', name: 'usage', component: () => import('@/views/UsageView.vue'), meta: { title: 'Usage' } },
       { path: 'support', name: 'support', component: () => import('@/views/SupportView.vue'), meta: { title: 'Support' } },
       { path: 'support/:id', name: 'ticket', component: () => import('@/views/TicketView.vue'), meta: { title: 'Ticket' } },
+      { path: 'refer', name: 'refer', component: () => import('@/views/ReferView.vue'), meta: { title: 'Refer a friend' } },
       { path: 'account', name: 'account', component: () => import('@/views/AccountView.vue'), meta: { title: 'Account' } },
     ],
   },
@@ -38,7 +41,7 @@ router.beforeEach(async (to) => {
   if (to.meta.auth && !auth.isAuthed) return { name: 'login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} }
   if (to.meta.guest && auth.isAuthed && to.name !== 'reset') return { name: 'dashboard' }
   // Leased-line-only customers have no internet service: their home is the leased lines page
-  if (auth.isLeasedLineClient && ['dashboard', 'services', 'router', 'usage'].includes(to.name)) return { name: 'leased-lines' }
+  if (auth.isLeasedLineClient && ['dashboard', 'services', 'router', 'usage', 'refer'].includes(to.name)) return { name: 'leased-lines' }
 })
 
 export function updateTitle(to = router.currentRoute.value) {
