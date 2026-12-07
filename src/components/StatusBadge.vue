@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { titleCase } from '@/utils/format'
 
-const props = defineProps({ status: String })
+const props = defineProps({ status: String, label: String })
 
 const TONES = {
   // subscriptions
@@ -12,6 +12,8 @@ const TONES = {
   // tickets
   OPEN: 'info', IN_PROGRESS: 'brand', WAITING_CUSTOMER: 'warn', WAITING_THIRD_PARTY: 'warn', RESOLVED: 'ok', CLOSED: 'muted',
   // wallet
+  // referrals
+  QUALIFYING: 'info', AWAITING_APPROVAL: 'warn', APPROVED: 'ok', REJECTED: 'muted', OVER_LIMIT: 'muted', REFERRAL_REWARD: 'ok',
   TOPUP: 'ok', PAYMENT: 'muted', REFUND: 'info', ADJUSTMENT: 'info', TRANSFER_IN: 'ok', TRANSFER_OUT: 'muted', REVERSAL: 'muted', REVERSAL_UNDO: 'ok',
 }
 const CLS = {
@@ -21,11 +23,11 @@ const CLS = {
 const LABEL = { GRACE_PERIOD: 'Grace period', PENDING: 'Awaiting activation' }
 
 const tone = computed(() => TONES[props.status] ?? 'muted')
-const label = computed(() => LABEL[props.status] ?? titleCase(props.status))
+const text = computed(() => props.label || LABEL[props.status] || titleCase(props.status))
 </script>
 
 <template>
   <span :class="['inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold', CLS[tone]]">
-    <span class="size-1.5 rounded-full bg-current" />{{ label }}
+    <span class="size-1.5 rounded-full bg-current" />{{ text }}
   </span>
 </template>

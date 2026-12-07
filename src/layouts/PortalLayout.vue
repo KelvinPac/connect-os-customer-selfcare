@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  LayoutDashboard, Wifi, Router, Cable, Wallet, Receipt, Activity, LifeBuoy, UserRound, LogOut, Sun, Moon, MonitorSmartphone, Plus,
+  LayoutDashboard, Wifi, Router, Cable, Wallet, Receipt, Activity, LifeBuoy, UserRound, LogOut, Sun, Moon, MonitorSmartphone, Plus, Gift,
 } from 'lucide-vue-next'
 import { useAuth } from '@/stores/auth'
 import { useBranding } from '@/stores/branding'
@@ -30,6 +30,7 @@ const commonNav = [
   { to: '/billing', name: 'billing', label: 'Billing', icon: Receipt },
 ]
 const usageNav = { to: '/usage', name: 'usage', label: 'Usage', icon: Activity }
+const referNav = { to: '/refer', name: 'refer', label: 'Refer a friend', icon: Gift }
 const tailNav = [
   { to: '/support', name: 'support', label: 'Support', icon: LifeBuoy },
   { to: '/account', name: 'account', label: 'Account', icon: UserRound },
@@ -38,7 +39,7 @@ const tailNav = [
 // everyone else sees the internet pages, plus Leased lines once they have one.
 const nav = computed(() => auth.isLeasedLineClient
   ? [leasedNav, ...commonNav, ...tailNav]
-  : [...internetNav, ...(account.leasedLines.length ? [leasedNav] : []), ...commonNav, usageNav, ...tailNav])
+  : [...internetNav, ...(account.leasedLines.length ? [leasedNav] : []), ...commonNav, usageNav, referNav, ...tailNav])
 // Bottom bar can't fit them all; keep the most used and tuck the rest under the avatar menu.
 const mobileNav = computed(() => nav.value.filter((n) => (auth.isLeasedLineClient
   ? ['leased-lines', 'wallet', 'billing', 'support', 'account']

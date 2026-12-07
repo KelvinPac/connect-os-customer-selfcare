@@ -81,3 +81,13 @@ export const onuApi = {
   /** body: { ssid?, password? } — ssid 1-32 [A-Za-z0-9 _.\-@#], password 8-63 [A-Za-z0-9_.\-@#!]; 5 changes/min */
   changeWifi: (body) => http.put('/onus/me/wifi', body),
 }
+
+// Referral programme. /mine is the signed-in customer's own code, link and referrals;
+// /public/:code is the no-login share-link page a friend opens.
+export const referralApi = {
+  mine: () => http.get('/referrals/mine'),
+  /** body: { firstName, lastName?, phone, email?, estate?, town?, notes? } */
+  refer: (body) => http.post('/referrals/mine', body),
+  publicInfo: (code) => http.get(`/referrals/public/${encodeURIComponent(code)}`, undefined, { auth: false }),
+  publicSubmit: (code, body) => http.post(`/referrals/public/${encodeURIComponent(code)}`, body, { auth: false }),
+}
