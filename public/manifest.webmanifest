@@ -1,6 +1,6 @@
 {
-  "name": "ConnectOS Customer Portal",
-  "short_name": "ConnectOS",
+  "name": "KonnectOS Customer Portal",
+  "short_name": "KonnectOS",
   "description": "Manage your internet plan, wallet, router and support requests.",
   "start_url": "/?source=pwa",
   "scope": "/",
