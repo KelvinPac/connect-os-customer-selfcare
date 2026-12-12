@@ -1,6 +1,6 @@
-# ConnectOS Customer Portal
+# KonnectOS Customer Portal
 
-Self-service portal for ConnectOS (ISP billing) customers. Vue 3 + Vite + Pinia + Vue Router + Tailwind CSS v4. It talks to the existing ConnectOS API (`/api/v1`) and adds no backend of its own.
+Self-service portal for KonnectOS (ISP billing) customers. Vue 3 + Vite + Pinia + Vue Router + Tailwind CSS v4. It talks to the existing ConnectOS API (`/api/v1`) and adds no backend of its own.
 
 ## Run
 

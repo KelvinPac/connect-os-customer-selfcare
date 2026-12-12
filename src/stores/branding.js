@@ -2,10 +2,10 @@ import { defineStore } from 'pinia'
 import { API_ROOT } from '@/api/http'
 
 // Company name + logo from the public GET /company/name and /company/logo endpoints.
-// Falls back to VITE_APP_NAME / "ConnectOS" and the bundled icon when the API has
+// Falls back to VITE_APP_NAME / "KonnectOS" and the bundled icon when the API has
 // nothing or can't be reached, and keeps the last good answer in localStorage so
 // the name doesn't flash on the next visit.
-const FALLBACK_NAME = import.meta.env.VITE_APP_NAME || 'ConnectOS'
+const FALLBACK_NAME = import.meta.env.VITE_APP_NAME || 'KonnectOS'
 const KEY = 'cos.branding'
 
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }

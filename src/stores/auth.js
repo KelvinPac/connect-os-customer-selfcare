@@ -27,7 +27,7 @@ export const useAuth = defineStore('auth', {
     async loadMe() {
       const me = await authApi.me()
       if (me.role !== 'CUSTOMER' || !me.customer) {
-        throw Object.assign(new Error('This portal is for ConnectOS customers. Staff should use the admin console.'), { notCustomer: true })
+        throw Object.assign(new Error('This portal is for KonnectOS customers. Staff should use the admin console.'), { notCustomer: true })
       }
       this.user = me
     },
