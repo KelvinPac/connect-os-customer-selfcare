@@ -90,7 +90,7 @@ async function submit() {
     </section>
 
     <template v-else>
-      <section class="relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, #312e81 0%, #7c3aed 100%)">
+      <section class="relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, var(--hero-refer-1) 0%, var(--hero-refer-2) 100%)">
         <div class="pointer-events-none absolute -right-10 -top-10 size-56 rounded-full bg-fuchsia-400/30 blur-3xl" />
         <p class="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/70"><Gift class="size-4" />Earn {{ p.reward }} per friend</p>
         <p class="relative mt-3 text-sm text-white/80">Your code</p>

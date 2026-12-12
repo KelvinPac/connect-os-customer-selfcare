@@ -58,7 +58,7 @@ const lifetimeIn = computed(() => rows.value.filter((r) => r.type === 'TOPUP').r
     <button class="btn-primary" @click="emit('topup', 0)"><Plus class="size-4" />Top up</button>
   </PageHeader>
 
-  <section class="relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, #0f172a 0%, #312e81 100%)">
+  <section class="relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, var(--hero-deep-1) 0%, var(--hero-deep-2) 100%)">
     <div class="pointer-events-none absolute -right-10 -top-10 size-56 rounded-full bg-violet-500/30 blur-3xl" />
     <p class="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-white/60"><Wallet class="size-4" />Available balance</p>
     <p class="relative mt-3 text-5xl font-bold tracking-tight tabular-nums">{{ money(account.balance, account.currency) }}</p>

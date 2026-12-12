@@ -6,6 +6,17 @@ const props = defineProps({ compact: Boolean })
 const canvas = ref(null)
 let raf = 0
 let ro = null
+let mo = null
+
+// Globe colours come from the colour scheme (--globe-* in style.css, "r g b"), re-read when it changes.
+const FALLBACK = { glow: '167 139 250', body1: '76 29 149', body2: '30 27 75', land: '245 232 255', arc: '221 214 254', spark: '244 114 182' }
+const readColors = () => {
+  const cs = getComputedStyle(document.documentElement)
+  const get = (name, fb) => cs.getPropertyValue(`--globe-${name}`).trim() || fb
+  return { glow: get('glow', FALLBACK.glow), body1: get('body-1', FALLBACK.body1), body2: get('body-2', FALLBACK.body2), land: get('land', FALLBACK.land), arc: get('arc', FALLBACK.arc), spark: get('spark', FALLBACK.spark) }
+}
+let C = FALLBACK
+const rgba = (rgb, a) => `rgb(${rgb} / ${a})`
 
 // [lat, lon] — Nairobi first (the hub); the rest are well-known landing/peering points.
 const cities = [[-1.29, 36.82], [30.04, 31.24], [-33.92, 18.42], [6.52, 3.38], [25.2, 55.27], [51.5, -0.12], [19.08, 72.88], [1.35, 103.82], [-23.55, -46.63], [40.71, -74.0], [-4.04, 39.67], [0.35, 32.58]]
@@ -33,6 +44,7 @@ const slerp = (a, b, t) => {
 }
 
 onMounted(() => {
+  C = readColors()
   const el = canvas.value
   const ctx = el.getContext('2d')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -80,20 +92,20 @@ onMounted(() => {
     ctx.clearRect(0, 0, w, h)
     // Atmosphere glow
     const g = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.25)
-    g.addColorStop(0, 'rgba(167,139,250,0.22)'); g.addColorStop(1, 'rgba(167,139,250,0)')
+    g.addColorStop(0, rgba(C.glow, 0.22)); g.addColorStop(1, rgba(C.glow, 0))
     ctx.fillStyle = g
     ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 6.2832); ctx.fill()
 
     const body = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R)
-    body.addColorStop(0, 'rgba(76,29,149,0.55)'); body.addColorStop(1, 'rgba(30,27,75,0.75)')
+    body.addColorStop(0, rgba(C.body1, 0.55)); body.addColorStop(1, rgba(C.body2, 0.75))
     ctx.fillStyle = body
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill()
 
     for (const d of dots) {
       const [x, y, z] = project(d)
       if (z < 0) continue
-      if (d.land) { ctx.fillStyle = `rgba(245,232,255,${0.35 + z * 0.65})`; ctx.fillRect(x, y, 2.4, 2.4) }
-      else { ctx.fillStyle = `rgba(167,139,250,${0.05 + z * 0.14})`; ctx.fillRect(x, y, 1.4, 1.4) }
+      if (d.land) { ctx.fillStyle = rgba(C.land, 0.35 + z * 0.65); ctx.fillRect(x, y, 2.4, 2.4) }
+      else { ctx.fillStyle = rgba(C.glow, 0.05 + z * 0.14); ctx.fillRect(x, y, 1.4, 1.4) }
     }
 
     // Fiber arcs (lifted off the surface) with a travelling light pulse.
@@ -107,7 +119,7 @@ onMounted(() => {
         pts.push(project([v[0] * lift, v[1] * lift, v[2] * lift]))
       }
       ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(221,214,254,0.5)'
+      ctx.strokeStyle = rgba(C.arc, 0.5)
       ctx.beginPath()
       let pen = false
       for (const q of pts) {
@@ -121,7 +133,7 @@ onMounted(() => {
       const q = pts[idx]
       if (q && q[2] > 0) {
         const glow = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], 9)
-        glow.addColorStop(0, 'rgba(255,255,255,0.95)'); glow.addColorStop(0.3, 'rgba(244,114,182,0.6)'); glow.addColorStop(1, 'rgba(244,114,182,0)')
+        glow.addColorStop(0, 'rgba(255,255,255,0.95)'); glow.addColorStop(0.3, rgba(C.spark, 0.6)); glow.addColorStop(1, rgba(C.spark, 0))
         ctx.fillStyle = glow
         ctx.beginPath(); ctx.arc(q[0], q[1], 9, 0, 6.2832); ctx.fill()
       }
@@ -136,7 +148,7 @@ onMounted(() => {
       ctx.fillStyle = hub ? '#fff' : 'rgba(255,255,255,0.9)'
       ctx.beginPath(); ctx.arc(x, y, hub ? 3.5 : 2.2, 0, 6.2832); ctx.fill()
       const ph = (now * 0.6 + i * 0.3) % 1
-      ctx.strokeStyle = `rgba(244,114,182,${(1 - ph) * 0.7})`
+      ctx.strokeStyle = rgba(C.spark, (1 - ph) * 0.7)
       ctx.lineWidth = 1.2
       ctx.beginPath(); ctx.arc(x, y, (hub ? 5 : 3) + ph * (hub ? 16 : 10), 0, 6.2832); ctx.stroke()
     })
@@ -146,9 +158,14 @@ onMounted(() => {
   }
   frame()
   if (reduce) { cancelAnimationFrame(raf) }
+  mo = new MutationObserver(() => {
+    C = readColors()
+    if (reduce) { frame(); cancelAnimationFrame(raf) }
+  })
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-palette', 'data-theme'] })
 })
 
-onBeforeUnmount(() => { cancelAnimationFrame(raf); ro?.disconnect() })
+onBeforeUnmount(() => { cancelAnimationFrame(raf); ro?.disconnect(); mo?.disconnect() })
 </script>
 
 <template>
@@ -157,9 +174,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); ro?.disconnect() })
     <svg class="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 800 800">
       <defs>
         <linearGradient id="fiber" x1="0" x2="1">
-          <stop offset="0" stop-color="#f0abfc" stop-opacity="0" />
-          <stop offset="0.5" stop-color="#e9d5ff" stop-opacity="0.9" />
-          <stop offset="1" stop-color="#818cf8" stop-opacity="0" />
+          <stop offset="0" style="stop-color: var(--fiber-1)" stop-opacity="0" />
+          <stop offset="0.5" style="stop-color: var(--fiber-2)" stop-opacity="0.9" />
+          <stop offset="1" style="stop-color: var(--fiber-3)" stop-opacity="0" />
         </linearGradient>
       </defs>
       <path v-for="(d, i) in ['M-50 640 C 200 520, 420 760, 850 560', 'M-50 700 C 260 600, 480 820, 850 660', 'M-50 580 C 180 470, 380 700, 850 470']" :key="i" :d="d" fill="none" stroke="url(#fiber)" stroke-width="1.2" stroke-dasharray="90 710" class="fiber-flow" :style="{ animationDelay: `${i * -3}s`, animationDuration: `${9 + i * 2}s` }" />
