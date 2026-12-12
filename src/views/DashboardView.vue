@@ -193,7 +193,7 @@ async function downloadLatest() {
     </section>
 
     <!-- Plan hero -->
-    <section v-if="sub" class="relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, #3730a3 0%, #5b21b6 60%, #7c3aed 100%)">
+    <section v-if="sub" class="relative overflow-hidden rounded-3xl p-6 text-white shadow-card sm:p-8" style="background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 60%, var(--hero-3) 100%)">
       <div class="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
       <div class="relative flex flex-wrap items-start justify-between gap-4">
         <div>

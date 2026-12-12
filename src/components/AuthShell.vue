@@ -16,12 +16,12 @@ const points = [
 <template>
   <div class="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.05fr_1fr] lg:grid-rows-1">
     <!-- Mobile hero: brand + tagline over a cropped globe -->
-    <header class="relative h-36 overflow-hidden px-5 pt-6 text-white lg:hidden" style="background: linear-gradient(145deg, #3730a3 0%, #5b21b6 55%, #7c3aed 100%)">
+    <header class="relative h-36 overflow-hidden px-5 pt-6 text-white lg:hidden" style="background: linear-gradient(145deg, var(--hero-1) 0%, var(--hero-2) 55%, var(--hero-3) 100%)">
       <NetworkBackground compact />
       <div class="relative flex items-center gap-2.5"><img :src="branding.logoSrc" class="size-8 rounded-lg object-contain ring-1 ring-white/30" alt="" @error="branding.logoBroken = true" /><span class="font-bold">{{ branding.appName }}</span></div>
       <p class="relative mt-5 max-w-[14rem] text-xl font-bold leading-tight tracking-tight">Your internet, in your hands.</p>
     </header>
-    <aside class="relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between" style="background: linear-gradient(145deg, #3730a3 0%, #5b21b6 55%, #7c3aed 100%)">
+    <aside class="relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between" style="background: linear-gradient(145deg, var(--hero-1) 0%, var(--hero-2) 55%, var(--hero-3) 100%)">
       <div class="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" />
       <div class="pointer-events-none absolute -bottom-32 -left-16 size-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
       <NetworkBackground />
