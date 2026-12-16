@@ -3,6 +3,8 @@
 //  - attaches the bearer token and transparently refreshes it once on 401 (single-flight)
 //  - throws ApiError carrying status, message and per-field validation errors
 
+import { setIdleLimit } from '@/utils/idle'
+
 const BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
 const KEY = 'cos.tokens'
 // Origin of the API without its /api/vN suffix: the public /company/* endpoints live
@@ -50,6 +52,7 @@ async function refreshTokens() {
       const body = await r.json().catch(() => ({}))
       if (!r.ok || !body.success) throw new ApiError(body.message || 'Session expired.', 401)
       tokens.set({ accessToken: body.data.accessToken, refreshToken: body.data.refreshToken })
+      setIdleLimit(body.data.idleTimeoutMinutes)
       return body.data.accessToken
     })
     .finally(() => { refreshing = null })
@@ -90,10 +93,12 @@ async function raw(method, path, { query, body, auth = true, signal, isRetry = f
   if (res.status === 401 && auth && !isRetry && tokens.get()?.refreshToken && !path.startsWith('/auth/')) {
     try {
       await refreshTokens()
-    } catch {
+    } catch (e) {
       tokens.clear()
-      onAuthLost()
-      throw new ApiError('Your session has expired. Please sign in again.', 401)
+      // The server ends a session that went unused too long (sign-out after inactivity) and says so
+      const idle = /inactivity/i.test(e?.message || '')
+      onAuthLost(idle ? 'idle' : 'expired')
+      throw new ApiError(idle ? e.message : 'Your session has expired. Please sign in again.', 401)
     }
     return raw(method, path, { query, body, auth, signal, isRetry: true })
   }

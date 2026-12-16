@@ -81,7 +81,10 @@ async function verifyOtp() {
   } finally { busy.value = false }
 }
 
-const notice = computed(() => (route.query.expired ? 'Your session expired. Please sign in again.' : route.query.reset ? 'Password updated. Sign in with your new password.' : ''))
+const notice = computed(() => (
+  route.query.idle ? 'You were signed out because the portal was left unused. Sign in again to carry on.'
+    : route.query.expired ? 'Your session expired. Please sign in again.'
+      : route.query.reset ? 'Password updated. Sign in with your new password.' : ''))
 
 async function submit() {
   error.value = ''
