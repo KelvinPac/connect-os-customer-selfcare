@@ -131,3 +131,15 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); 
 :root[data-palette='graphite'] { --brand: #be123c; --brand-2: #ea580c; --brand-soft: #fff0f3; --brand-ink: #9f1239; }
 @media (prefers-color-scheme: dark) { :root[data-palette='graphite']:not([data-theme='light']) { --bg: #0a0a0b; --surface: #18181b; --surface-2: #232326; --line: #2c2c31; --brand: #fb7185; --brand-2: #fdba74; --brand-soft: #2a1218; --brand-ink: #fecdd3; } }
 :root[data-palette='graphite'][data-theme='dark'] { --bg: #0a0a0b; --surface: #18181b; --surface-2: #232326; --line: #2c2c31; --brand: #fb7185; --brand-2: #fdba74; --brand-soft: #2a1218; --brand-ink: #fecdd3; }
+
+/* iPhones and iPads zoom the page in when a field with text under 16px is
+   focused, and stay zoomed, so the screen slides sideways. Keep fields at 16px
+   on touch screens. Outside any layer so it beats text-sm; fields that ask for
+   bigger text keep it. */
+@media (pointer: coarse) {
+  input:not([class~='text-lg'], [class~='text-xl'], [class~='text-2xl']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
