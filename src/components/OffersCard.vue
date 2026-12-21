@@ -37,7 +37,8 @@ const PAST = { REDEEMED: { label: 'Used', cls: 'bg-ok-soft text-ok' }, EXPIRED: 
 <template>
   <section v-if="loaded && offers.length" class="space-y-3">
     <div v-for="o in active" :key="o.id" class="flex flex-col gap-3 rounded-2xl bg-brand-soft p-4 text-brand sm:flex-row sm:items-center sm:gap-4 sm:p-5">
-      <Gift class="size-6 shrink-0" />
+      <img v-if="o.imageUrl" :src="o.imageUrl" alt="Your offer" class="w-full shrink-0 rounded-xl sm:w-48" @error="o.imageUrl = null" />
+      <Gift v-else class="size-6 shrink-0" />
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <p class="font-semibold">Special offer for you</p>
