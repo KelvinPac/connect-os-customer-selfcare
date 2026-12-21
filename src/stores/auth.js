@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { authApi } from '@/api'
 import { tokens, setAuthLostHandler } from '@/api/http'
+import { clearIdleState, idleExpired, markActivity, setIdleLimit, startIdleWatch } from '@/utils/idle'
 
 export const useAuth = defineStore('auth', {
-  state: () => ({ user: null, ready: false }),
+  state: () => ({ user: null, ready: false, idledOut: false }),
   getters: {
     isAuthed: (s) => !!s.user,
     customerId: (s) => s.user?.customer?.id ?? null,
@@ -19,6 +20,11 @@ export const useAuth = defineStore('auth', {
   actions: {
     /** Restore a session on page load. */
     async init() {
+      // Left unused longer than sign-out after inactivity allows (tab reopened, phone woken up): end it first
+      if (tokens.get() && idleExpired()) {
+        await this.logout()
+        this.idledOut = true
+      }
       if (tokens.get()) {
         try { await this.loadMe() } catch { tokens.clear(); this.user = null }
       }
@@ -29,6 +35,7 @@ export const useAuth = defineStore('auth', {
       if (me.role !== 'CUSTOMER' || !me.customer) {
         throw Object.assign(new Error('This portal is for KonnectOS customers. Staff should use the admin console.'), { notCustomer: true })
       }
+      setIdleLimit(me.idleTimeoutMinutes)
       this.user = me
     },
     async login(email, password, totpCode) {
@@ -37,8 +44,11 @@ export const useAuth = defineStore('auth', {
     async loginWithOtp(phone, code, totpCode) {
       return this.startSession(await authApi.verifyOtp(phone, code, totpCode))
     },
-    async startSession({ accessToken, refreshToken }) {
+    async startSession({ accessToken, refreshToken, idleTimeoutMinutes }) {
       tokens.set({ accessToken, refreshToken })
+      setIdleLimit(idleTimeoutMinutes)
+      markActivity(true)
+      this.idledOut = false
       try {
         await this.loadMe()
       } catch (e) {
@@ -54,16 +64,28 @@ export const useAuth = defineStore('auth', {
     },
     clear() {
       tokens.clear()
+      clearIdleState()
       this.user = null
     },
   },
 })
 
 export function wireAuthLoss(router) {
-  setAuthLostHandler(() => {
+  setAuthLostHandler((reason = 'expired') => {
     const auth = useAuth()
     if (!auth.user) return
     auth.clear()
-    router.replace({ name: 'login', query: { expired: '1' } })
+    router.replace({ name: 'login', query: reason === 'idle' ? { idle: '1' } : { expired: '1' } })
+  })
+}
+
+/** Sign-out after inactivity while the portal is open: sign out (revoking the session) and say why */
+export function wireIdleSignOut(router) {
+  startIdleWatch(async () => {
+    const auth = useAuth()
+    if (!auth.user) return
+    const here = router.currentRoute.value.fullPath
+    await auth.logout()
+    router.replace({ name: 'login', query: { idle: '1', ...(here !== '/' ? { next: here } : {}) } })
   })
 }

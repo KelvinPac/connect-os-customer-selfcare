@@ -38,7 +38,9 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuth()
   if (!auth.ready) await auth.init()
-  if (to.meta.auth && !auth.isAuthed) return { name: 'login', query: to.fullPath !== '/' ? { next: to.fullPath } : {} }
+  if (to.meta.auth && !auth.isAuthed) {
+    return { name: 'login', query: { ...(to.fullPath !== '/' ? { next: to.fullPath } : {}), ...(auth.idledOut ? { idle: '1' } : {}) } }
+  }
   if (to.meta.guest && auth.isAuthed && to.name !== 'reset') return { name: 'dashboard' }
   // Leased-line-only customers have no internet service: their home is the leased lines page
   if (auth.isLeasedLineClient && ['dashboard', 'services', 'router', 'usage', 'refer'].includes(to.name)) return { name: 'leased-lines' }
