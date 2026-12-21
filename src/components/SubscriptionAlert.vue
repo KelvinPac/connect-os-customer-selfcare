@@ -5,10 +5,12 @@ import { daysUntil, fmtDate, money } from '@/utils/format'
 
 // Subscription status can change without any user action (cron moves it to/from GRACE_PERIOD and
 // EXPIRED based on wallet balance), so the banner is derived from live state, never cached.
-const props = defineProps({ subscription: Object, balance: Number })
+// offerPrice: what an active win-back offer lets them renew at (lower than the plan price)
+const props = defineProps({ subscription: Object, balance: Number, offerPrice: Number })
 const emit = defineEmits(['topup', 'renew'])
 
-const price = computed(() => Number(props.subscription?.currentPrice ?? props.subscription?.plan?.price ?? 0))
+const fullPrice = computed(() => Number(props.subscription?.currentPrice ?? props.subscription?.plan?.price ?? 0))
+const price = computed(() => (props.offerPrice != null && props.subscription?.status === 'EXPIRED' ? Math.min(fullPrice.value, props.offerPrice) : fullPrice.value))
 const shortfall = computed(() => Math.max(Math.ceil(price.value - (props.balance ?? 0)), 0))
 
 const alert = computed(() => {
