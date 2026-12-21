@@ -91,3 +91,8 @@ export const referralApi = {
   publicInfo: (code) => http.get(`/referrals/public/${encodeURIComponent(code)}`, undefined, { auth: false }),
   publicSubmit: (code, body) => http.post(`/referrals/public/${encodeURIComponent(code)}`, body, { auth: false }),
 }
+
+// Win-back offers the company sent this customer (active ones with days left, recent used/ended ones)
+export const offerApi = {
+  mine: () => http.get('/engagement/mine'),
+}

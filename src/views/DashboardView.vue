@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, CalendarClock, Chevron
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import SubscriptionAlert from '@/components/SubscriptionAlert.vue'
+import OffersCard from '@/components/OffersCard.vue'
 import FupCard from '@/components/FupCard.vue'
 import RenewModal from '@/components/RenewModal.vue'
 import NewTicketModal from '@/components/NewTicketModal.vue'
@@ -32,6 +33,7 @@ const ticketPreset = ref(null)
 const pdfBusy = ref(false)
 const sideLoading = ref(true)
 const renewing = ref(false)
+const offerPrice = ref(null)
 
 const sub = computed(() => account.primary)
 const plan = computed(() => sub.value?.plan)
@@ -148,7 +150,8 @@ async function downloadLatest() {
   </div>
 
   <div v-else class="space-y-6">
-    <SubscriptionAlert :subscription="sub" :balance="account.balance" @topup="(n) => emit('topup', n)" @renew="renewing = true" />
+    <SubscriptionAlert :subscription="sub" :balance="account.balance" :offer-price="offerPrice" @topup="(n) => emit('topup', n)" @renew="renewing = true" />
+    <OffersCard :balance="account.balance" @topup="(n) => emit('topup', n)" @offer="(p) => (offerPrice = p)" />
 
     <!-- Fault -->
     <div v-if="fault" class="flex flex-col gap-3 rounded-2xl bg-bad-soft p-4 text-bad sm:flex-row sm:items-center sm:gap-4 sm:p-5" role="alert">
