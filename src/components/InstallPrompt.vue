@@ -16,7 +16,7 @@ const branding = useBranding()
       <div class="min-w-0 flex-1">
         <p class="text-sm font-semibold">Install {{ branding.appName }}</p>
         <p v-if="!showSteps" class="mt-0.5 text-xs text-ink-2">Get one-tap access from your home screen, like any other app.</p>
-        <p v-else class="mt-0.5 text-xs text-ink-2">Tap <Share class="inline size-3.5 align-text-bottom" /> <b>Share</b> in Safari, then choose <b>Add to Home Screen</b>.</p>
+        <p v-else class="mt-0.5 text-xs text-ink-2">Tap <Share class="inline size-3.5 align-text-bottom" /> <b>Share</b> <template v-if="pwa.iosBrowser === 'Chrome'">next to the address</template><template v-else>in {{ pwa.iosBrowser }}</template>, then choose <b>Add to Home Screen</b>.</p>
         <div class="mt-3 flex gap-2">
           <button v-if="pwa.canPrompt" class="btn-primary btn-sm" @click="pwa.install()"><Download class="size-4" />Install</button>
           <button v-else-if="!showSteps" class="btn-primary btn-sm" @click="showSteps = true">How to install</button>
