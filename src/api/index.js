@@ -70,6 +70,9 @@ export const ticketApi = {
   get: (id) => http.get(`/tickets/${id}`),
   create: (body) => http.post('/tickets', body),
   comment: (id, body) => http.post(`/tickets/${id}/comments`, { body }),
+  // until: YYYY-MM-DDTHH:mm on the company clock
+  away: (id, until) => http.post(`/tickets/${id}/away`, { until }),
+  available: (id) => http.post(`/tickets/${id}/available`, {}),
   resolve: (id, resolutionNote) => http.post(`/tickets/${id}/resolve`, resolutionNote ? { resolutionNote } : {}),
   close: (id, closeNote) => http.post(`/tickets/${id}/close`, closeNote ? { closeNote } : {}),
   rate: (id, body) => http.post(`/tickets/${id}/rate`, body),

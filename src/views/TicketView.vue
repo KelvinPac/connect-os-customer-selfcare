@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, CheckCheck, Send, Star, XCircle, Sparkles } from 'lucide-vue-next'
+import { ArrowLeft, CalendarClock, CheckCheck, Home, Send, Star, XCircle, Sparkles } from 'lucide-vue-next'
 import StatusBadge from '@/components/StatusBadge.vue'
 import Modal from '@/components/Modal.vue'
 import Spinner from '@/components/Spinner.vue'
@@ -50,6 +50,30 @@ async function send() {
   if (!body) return
   sending.value = true
   try { await ticketApi.comment(t.value.id, body); reply.value = ''; await load(true) } catch (e) { ui.error(e.message) } finally { sending.value = false }
+}
+
+// Not in: the visit waits until the date and time chosen here
+const away = ref({ open: false, until: '', busy: false })
+const boxValue = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+function openAway() {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(8, 0, 0, 0)
+  away.value = { open: true, until: boxValue(d), busy: false }
+}
+async function saveAway() {
+  if (!away.value.until) return
+  away.value.busy = true
+  try {
+    await ticketApi.away(t.value.id, away.value.until)
+    ui.success('Saved. We will wait until then.')
+    away.value.open = false
+    await load(true)
+  } catch (e) { ui.error(e.message) } finally { away.value.busy = false }
+}
+async function available() {
+  acting.value = true
+  try { await ticketApi.available(t.value.id); ui.success('Thank you. We have told our team you are in.'); await load(true) } catch (e) { ui.error(e.message) } finally { acting.value = false }
 }
 
 async function act() {
@@ -127,6 +151,13 @@ const starLabels = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent']
     </div>
 
     <aside class="space-y-4">
+      <section v-if="!isClosed && !isResolved" class="card space-y-2 p-5">
+        <h2 class="text-sm font-semibold">Are you in?</h2>
+        <p v-if="t.away" class="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand-ink">You told us you are away until {{ fmtDateTime(t.away.until) }}.</p>
+        <button class="btn-secondary w-full justify-start" :disabled="acting" @click="available"><Home class="size-4 text-ok" />I am available now</button>
+        <button class="btn-secondary w-full justify-start" @click="openAway"><CalendarClock class="size-4 text-ink-3" />{{ t.away ? 'Change when I am back' : 'I am away until…' }}</button>
+      </section>
+
       <section v-if="!isClosed" class="card space-y-2 p-5">
         <h2 class="text-sm font-semibold">Actions</h2>
         <button v-if="!isResolved" class="btn-secondary w-full justify-start" @click="confirm = 'resolve'"><CheckCheck class="size-4 text-ok" />Mark as resolved</button>
@@ -174,6 +205,17 @@ const starLabels = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent']
     <template #footer>
       <button class="btn-secondary" @click="confirm = null">Cancel</button>
       <button class="btn-primary" :disabled="acting" @click="act"><Spinner v-if="acting" />{{ confirm === 'resolve' ? 'Mark resolved' : 'Close request' }}</button>
+    </template>
+  </Modal>
+
+  <!-- Not in -->
+  <Modal :open="away.open" title="When will you be back?" subtitle="We will wait until then before we visit or remind you." @close="away.open = false">
+    <label class="label" for="away-until">Date and time</label>
+    <input id="away-until" v-model="away.until" type="datetime-local" :min="boxValue(new Date())" class="input min-w-0" required />
+    <p class="mt-3 text-sm text-ink-2">Days you are away are not counted if you ask for compensation.</p>
+    <template #footer>
+      <button class="btn-secondary" @click="away.open = false">Cancel</button>
+      <button class="btn-primary" :disabled="!away.until || away.busy" @click="saveAway"><Spinner v-if="away.busy" />Save</button>
     </template>
   </Modal>
 
