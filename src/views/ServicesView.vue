@@ -40,7 +40,6 @@ onMounted(async () => {
 
 const subs = computed(() => account.subscriptions.filter((s) => s.status !== 'CANCELLED'))
 const pastSubs = computed(() => account.subscriptions.filter((s) => s.status === 'CANCELLED'))
-const currentPlanIds = computed(() => new Set(subs.value.filter((s) => ['ACTIVE', 'GRACE_PERIOD', 'PENDING'].includes(s.status)).map((s) => s.planId)))
 const segments = computed(() => [...new Set(plans.value.map((p) => p.segment))])
 const visiblePlans = computed(() => plans.value.filter((p) => !segment.value || p.segment === segment.value))
 const renewable = (s) => ['ACTIVE', 'GRACE_PERIOD', 'EXPIRED', 'SUSPENDED'].includes(s.status)
@@ -52,17 +51,26 @@ async function copy(text, key) {
   try { await navigator.clipboard.writeText(text); copied.value = key; setTimeout(() => (copied.value = ''), 1500) } catch { ui.error('Could not copy to clipboard.') }
 }
 
-// An ACTIVE subscription can switch instantly (prorated, paid from the wallet). Anything else
-// (grace period, expired, nothing yet) the API rejects with 409, so fall back to a support ticket.
-const activeSub = computed(() => subs.value.find((s) => s.status === 'ACTIVE'))
-const changeSub = ref(null)
-function requestPlan(p) {
-  if (activeSub.value) { changeSub.value = activeSub.value; changeTarget.value = p; return }
-  const cur = subs.value.find((s) => ['ACTIVE', 'GRACE_PERIOD'].includes(s.status))
+// Any subscription switches here without staff (ChangePlanModal shows the price first). Only a customer
+// with no subscription at all still sends a request, because someone has to set them up.
+const mySub = computed(() => account.primary)
+const isLapsed = computed(() => ['GRACE_PERIOD', 'EXPIRED', 'SUSPENDED'].includes(mySub.value?.status))
+const isMine = (p) => mySub.value?.planId === p.id
+function planButton(p) {
+  if (!mySub.value) return 'Request this plan'
+  if (isMine(p)) return isLapsed.value ? 'Renew this plan' : 'Current plan'
+  return 'Switch to this plan'
+}
+function choosePlan(p) {
+  if (mySub.value) {
+    if (isMine(p)) renewSub.value = mySub.value
+    else changeTarget.value = p
+    return
+  }
   ticketPreset.value = {
     category: 'UPGRADE_DOWNGRADE',
-    title: `Switch to ${p.name}`,
-    description: `I'd like to change ${cur ? `from ${cur.plan?.name} ` : ''}to the ${p.name} plan (${p.downloadSpeed}/${p.uploadSpeed} Mbps, ${money(p.price, p.currency)} per ${CYCLE_LABEL[p.billingCycle] ?? 'cycle'}).`,
+    title: `New plan: ${p.name}`,
+    description: `I'd like to get the ${p.name} plan (${p.downloadSpeed}/${p.uploadSpeed} Mbps, ${money(p.price, p.currency)} per ${CYCLE_LABEL[p.billingCycle] ?? 'cycle'}).`,
   }
 }
 </script>
@@ -139,7 +147,7 @@ function requestPlan(p) {
     <!-- Plans -->
     <section>
       <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div><h2 class="text-lg font-semibold">Available plans</h2><p class="text-sm text-ink-2">Want something faster or cheaper? Switch any time — we credit the unused time on your current plan.</p></div>
+        <div><h2 class="text-lg font-semibold">Available plans</h2><p class="text-sm text-ink-2">{{ !mySub ? 'Pick a plan and our team will set you up.' : isLapsed ? 'Renew your plan or switch to another one. You pay the full price of the plan you pick, starting today.' : mySub.status === 'PENDING' ? 'You can still change your plan before our team activates it.' : 'Want something faster or cheaper? Switch any time and we credit the unused days on your current plan.' }}</p></div>
         <div v-if="segments.length > 1" class="flex rounded-xl bg-surface-2 p-1 text-sm">
           <button :class="['rounded-lg px-3 py-1.5 font-medium', !segment ? 'bg-surface shadow-sm' : 'text-ink-3']" @click="segment = ''">All</button>
           <button v-for="g in segments" :key="g" :class="['rounded-lg px-3 py-1.5 font-medium', segment === g ? 'bg-surface shadow-sm' : 'text-ink-3']" @click="segment = g">{{ titleCase(g) }}</button>
@@ -149,10 +157,10 @@ function requestPlan(p) {
       <div v-if="plansLoading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><div v-for="i in 3" :key="i" class="skeleton h-56" /></div>
       <ErrorState v-else-if="plansError" :message="plansError" @retry="$router.go(0)" />
       <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article v-for="p in visiblePlans" :key="p.id" :class="['card flex flex-col p-5', currentPlanIds.has(p.id) && 'ring-2 ring-brand']">
+        <article v-for="p in visiblePlans" :key="p.id" :class="['card flex flex-col p-5', isMine(p) && 'ring-2 ring-brand']">
           <div class="flex items-start justify-between gap-2">
             <h3 class="font-semibold">{{ p.name }}</h3>
-            <span v-if="currentPlanIds.has(p.id)" class="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink">Your plan</span>
+            <span v-if="isMine(p)" class="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink">Your plan</span>
           </div>
           <p class="mt-3 text-3xl font-bold tracking-tight">{{ money(p.price, p.currency) }}<span class="text-sm font-medium text-ink-3"> / {{ CYCLE_LABEL[p.billingCycle] }}</span></p>
           <ul class="mt-4 flex-1 space-y-2 text-sm text-ink-2">
@@ -161,7 +169,7 @@ function requestPlan(p) {
             <li class="flex items-center gap-2"><Check class="size-4 text-ok" />{{ planTypeLabel(p.type) }} connection</li>
             <li v-if="Number(p.setupFee) > 0" class="flex items-center gap-2"><Check class="size-4 text-ok" />{{ money(p.setupFee, p.currency) }} one-time setup</li>
           </ul>
-          <button class="btn-secondary mt-5 w-full" :disabled="currentPlanIds.has(p.id)" @click="requestPlan(p)">{{ currentPlanIds.has(p.id) ? 'Current plan' : activeSub ? 'Switch to this plan' : 'Request this plan' }}</button>
+          <button class="btn-secondary mt-5 w-full" :disabled="isMine(p) && !isLapsed" @click="choosePlan(p)">{{ planButton(p) }}</button>
         </article>
       </div>
     </section>
@@ -177,6 +185,6 @@ function requestPlan(p) {
   </div>
 
   <RenewModal :open="!!renewSub" :subscription="renewSub" @close="renewSub = null" @topup="(n) => { renewSub = null; emit('topup', n) }" />
-  <ChangePlanModal :open="!!changeTarget" :subscription="changeSub" :plan="changeTarget" @close="changeTarget = null" @topup="(n, m) => emit('topup', n, m)" />
+  <ChangePlanModal :open="!!changeTarget" :subscription="mySub" :plan="changeTarget" @close="changeTarget = null" @topup="(n, m) => emit('topup', n, m)" />
   <NewTicketModal :open="!!ticketPreset" :preset="ticketPreset" @close="ticketPreset = null" @created="(t) => router.push(`/support/${t.id}`)" />
 </template>

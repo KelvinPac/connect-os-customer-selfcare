@@ -39,7 +39,7 @@ Source of truth for every call is in [`src/api/index.js`](src/api/index.js); the
 
 ## Behaviour worth knowing
 
-- **Plan changes are tickets.** `POST /subscriptions/:id/change-plan` is an unimplemented stub (500) in the API, so "Request this plan" opens an `UPGRADE_DOWNGRADE` ticket.
+- **Customers change plan themselves.** An `ACTIVE` subscription uses `POST /subscriptions/:id/change-plan` (unused days credited), a `GRACE_PERIOD`/`EXPIRED`/`SUSPENDED` one renews onto the new plan with `POST /subscriptions/:id/renew { planId }` (full price), and a `PENDING` one moves at no charge. Only public plans can be picked. With no subscription, "Request this plan" opens a ticket.
 - **Activation is staff-only.** Customers can renew but not activate; a `PENDING` subscription shows an "awaiting activation" message.
 - **Top-ups reactivate instantly.** After a successful top-up the portal refetches the account; the API has already retried any `EXPIRED`/`GRACE_PERIOD` subscription.
 - **M-Pesa** needs real Daraja credentials and a public callback URL on the API; until then `stkpush` returns 500 and the portal says M-Pesa is temporarily unavailable. Set `VITE_MPESA_PAYBILL` to show the Paybill number.
