@@ -43,8 +43,9 @@ export const planApi = {
 
 export const subscriptionApi = {
   get: (id) => http.get(`/subscriptions/${id}`),
-  preview: (id) => http.get(`/subscriptions/${id}/preview`),
-  renew: (id) => http.post(`/subscriptions/${id}/renew`),
+  // planId: renew a lapsed subscription onto another plan
+  preview: (id, planId) => http.get(`/subscriptions/${id}/preview`, planId ? { planId } : undefined),
+  renew: (id, planId) => http.post(`/subscriptions/${id}/renew`, planId ? { planId } : undefined),
   changePlanPreview: (id, planId) => http.get(`/subscriptions/${id}/change-plan/preview`, { planId }),
   changePlan: (id, planId) => http.post(`/subscriptions/${id}/change-plan`, { planId }),
 }
